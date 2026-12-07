@@ -16,18 +16,23 @@ const transporter = nodemailer.createTransport({
     },
 });
 
+function getBaseUrl() {
+    if (process.env.BASE_URL) return process.env.BASE_URL.replace(/\/$/, '');
+    if (process.env.NODE_ENV === 'production') return 'https://countrystatecityapp.in';
+    return `http://localhost:${process.env.PORT || 3000}`;
+}
+
 /**
  * Send Verification Email
  */
 async function sendVerificationEmail(toEmail, token) {
     if (!SMTP_USER) {
         console.warn('⚠️ SMTP credentials missing. Skipping verification email to:', toEmail);
-        console.log(`🔗 Verification Link (For Dev Testing): http://localhost:${process.env.PORT || 3000}/?verify=${token}`);
+        console.log(`🔗 Verification Link (For Dev Testing): ${getBaseUrl()}/?verify=${token}`);
         return;
     }
 
-    // Determine the base URL dynamically or fallback to localhost
-    const baseUrl = process.env.BASE_URL || `http://localhost:${process.env.PORT || 3000}`;
+    const baseUrl = getBaseUrl();
     const verifyUrl = `${baseUrl}/?verify=${token}`;
     
     const mailOptions = {
@@ -65,8 +70,7 @@ async function sendPasswordResetEmail(toEmail, token) {
         return;
     }
 
-    // Determine the base URL dynamically or fallback to localhost
-    const baseUrl = process.env.BASE_URL || `http://localhost:${process.env.PORT || 3000}`;
+    const baseUrl = getBaseUrl();
     const resetUrl = `${baseUrl}/?reset=${token}`;
     
     const mailOptions = {
@@ -155,10 +159,11 @@ async function sendAdminNewUserAlert(userEmail, fullName) {
 async function sendAdminPaymentAlert(userEmail, planName, amount, currency) {
     if (!SMTP_USER) return;
     
+    const symbol = currency && currency.toUpperCase() === 'INR' ? '₹' : '$';
     const mailOptions = {
         from: `"CountryStateAPI Billing" <${SMTP_USER}>`,
         to: 'kumar.odelu@gmail.com',
-        subject: `💰 New Payment Received: $${amount} for ${planName}`,
+        subject: `💰 New Payment Received: ${symbol}${amount} for ${planName}`,
         html: `
             <div style="font-family: Arial, sans-serif; padding: 20px; border: 1px solid #10b981; border-radius: 8px;">
                 <h3 style="color: #10b981;">Cha-Ching! New Subscription Payment! 🎉</h3>
@@ -200,8 +205,8 @@ async function sendAdminContactMessage(name, userEmail, message) {
  */
 async function sendFollowUpEmail(toEmail, fullName) {
     if (!SMTP_USER) return;
-    const baseUrl = process.env.BASE_URL || `http://localhost:${process.env.PORT || 3000}`;
-    const unsubUrl = `${baseUrl}/api/v1/users/unsubscribe?email=${encodeURIComponent(toEmail)}`;
+    const baseUrl = getBaseUrl();
+    const unsubUrl = `${baseUrl}/api/auth/unsubscribe?email=${encodeURIComponent(toEmail)}`;
     
     const mailOptions = {
         from: `"CountryStateAPI Support" <${SMTP_USER}>`,
@@ -232,8 +237,8 @@ async function sendFollowUpEmail(toEmail, fullName) {
  */
 async function sendRatingEmail(toEmail, fullName) {
     if (!SMTP_USER) return;
-    const baseUrl = process.env.BASE_URL || `http://localhost:${process.env.PORT || 3000}`;
-    const unsubUrl = `${baseUrl}/api/v1/users/unsubscribe?email=${encodeURIComponent(toEmail)}`;
+    const baseUrl = getBaseUrl();
+    const unsubUrl = `${baseUrl}/api/auth/unsubscribe?email=${encodeURIComponent(toEmail)}`;
     
     const mailOptions = {
         from: `"CountryStateAPI Team" <${SMTP_USER}>`,
@@ -270,7 +275,7 @@ async function sendRatingEmail(toEmail, fullName) {
  */
 async function sendUnverifiedNudgeEmail(toEmail, token) {
     if (!SMTP_USER) return;
-    const baseUrl = process.env.BASE_URL || `http://localhost:${process.env.PORT || 3000}`;
+    const baseUrl = getBaseUrl();
     const verifyUrl = `${baseUrl}/?verify=${token}`;
     const unsubscribeUrl = `${baseUrl}/api/auth/unsubscribe?email=${encodeURIComponent(toEmail)}`;
 
@@ -310,7 +315,7 @@ async function sendUnverifiedNudgeEmail(toEmail, token) {
  */
 async function sendInactiveHelpEmail(toEmail, userName) {
     if (!SMTP_USER) return;
-    const baseUrl = process.env.BASE_URL || `http://localhost:${process.env.PORT || 3000}`;
+    const baseUrl = getBaseUrl();
     const contactUrl = `${baseUrl}/contact.html`;
     const unsubscribeUrl = `${baseUrl}/api/auth/unsubscribe?email=${encodeURIComponent(toEmail)}`;
 
@@ -342,6 +347,44 @@ async function sendInactiveHelpEmail(toEmail, userName) {
     }
 }
 
+/**
+ * Send Quota Limit Upgrade Nudge Email
+ */
+async function sendQuotaUpgradeEmail(toEmail, fullName, usedCount, dailyLimit) {
+    if (!SMTP_USER) return;
+    const baseUrl = getBaseUrl();
+    const pricingUrl = `${baseUrl}/pricing`;
+    const unsubUrl = `${baseUrl}/api/auth/unsubscribe?email=${encodeURIComponent(toEmail)}`;
+
+    const mailOptions = {
+        from: `"CountryStateAPI" <${SMTP_USER}>`,
+        to: toEmail,
+        subject: `You've used ${usedCount}/${dailyLimit} daily API requests — upgrade to avoid 429 errors`,
+        html: `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
+                <h2 style="color: #ea580c;">Heads up, ${fullName || 'Developer'}!</h2>
+                <p>Your CountryState API key recently reached <strong>${usedCount} of ${dailyLimit}</strong> daily requests on the Free plan.</p>
+                <p>Once your daily quota is exhausted, requests receive <code>429 Too Many Requests</code> until midnight UTC. Upgrade anytime to unlock <strong>1,000 to 25,000+ daily requests</strong> instantly with zero code changes.</p>
+                <div style="text-align: center; margin: 30px 0;">
+                    <a href="${pricingUrl}" style="background-color: #ea580c; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; font-weight: bold;">View Upgrade Plans</a>
+                </div>
+                <p style="color: #666; font-size: 13px;">Questions? Reply directly to this email and we'll help right away.</p>
+                <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;" />
+                <p style="text-align: center; font-size: 12px; color: #999;">
+                    <a href="${unsubUrl}" style="color: #999;">Unsubscribe from notification emails</a>
+                </p>
+            </div>
+        `,
+    };
+
+    try {
+        await transporter.sendMail(mailOptions);
+        console.log(`✉️ Quota upgrade email sent to ${toEmail}`);
+    } catch (error) {
+        console.error('❌ Failed to send quota upgrade email:', error);
+    }
+}
+
 module.exports = {
     sendVerificationEmail,
     sendPasswordResetEmail,
@@ -350,8 +393,8 @@ module.exports = {
     sendAdminContactMessage,
     sendFollowUpEmail,
     sendRatingEmail,
-    sendRatingEmail,
     sendUnverifiedNudgeEmail,
     sendInactiveHelpEmail,
+    sendQuotaUpgradeEmail,
     sendAdminPaymentAlert
 };

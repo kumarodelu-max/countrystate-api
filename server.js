@@ -20,7 +20,7 @@ app.use(helmet({
             fontSrc: ["'self'", "https://fonts.gstatic.com"],
             imgSrc: ["'self'", "data:", "https://cdn-icons-png.flaticon.com", "https://badges.razorpay.com"],
             frameSrc: ["'self'", "https://challenges.cloudflare.com", "https://api.razorpay.com"],
-            connectSrc: ["'self'", "https://api.razorpay.com", "https://lumberjack.razorpay.com"]
+            connectSrc: ["'self'", "https://api.razorpay.com", "https://lumberjack.razorpay.com", "https://ipapi.co"]
         }
     }
 }));
@@ -56,7 +56,7 @@ app.use((req, res) => {
     res.status(404).json({
         status: 'error',
         message: `Route ${req.method} ${req.path} not found.`,
-        docs: 'https://countrystate.in/docs',
+        docs: 'https://countrystatecityapp.in/docs',
     });
 });
 

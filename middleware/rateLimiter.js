@@ -124,7 +124,7 @@ const rateLimiter = async (req, res, next) => {
                 limit:       dailyLimit,
                 used_today:  dayCount - 1,
                 resets_at:   getNextMidnightUTC(),
-                upgrade_url: 'https://countrystate.in/pricing',
+                upgrade_url: 'https://countrystatecityapp.in/pricing',
             });
         }
 
@@ -137,7 +137,7 @@ const rateLimiter = async (req, res, next) => {
                 limit:           monthlyLimit,
                 used_this_month: monthCount - 1,
                 resets_at:       getFirstDayOfNextMonthUTC(),
-                upgrade_url:     'https://countrystate.in/pricing',
+                upgrade_url:     'https://countrystatecityapp.in/pricing',
             });
         }
 

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Documentation — CountryState API</title>
+    <meta name="description" content="Complete REST API documentation for CountryState API. Fetch 250 countries, 5,300+ states, and 150,000+ cities in JSON with cURL, JavaScript, React, PHP, and Python.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css?v=2.0.2">
+    <style>
+        .docs-wrap { max-width: 960px; margin: 0 auto; padding: 3.5rem 1.5rem 5rem; }
+        .docs-hero { margin-bottom: 2.5rem; }
+        .docs-hero h1 { font-size: 2.5rem; margin-bottom: 0.75rem; color: var(--text-primary); }
+        .docs-hero p { color: var(--text-secondary); font-size: 1.05rem; line-height: 1.6; }
+        .doc-card { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 1rem; padding: 1.75rem; margin-bottom: 1.5rem; box-shadow: 0 4px 16px rgba(0,0,0,0.03); }
+        .doc-card h2 { font-size: 1.3rem; margin-bottom: 0.5rem; color: var(--text-primary); }
+        .doc-card p { color: var(--text-secondary); line-height: 1.6; margin-bottom: 1rem; }
+        .endpoint-pill { display: inline-flex; align-items: center; gap: 0.6rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 0.45rem 0.8rem; font-family: monospace; font-size: 0.9rem; margin-bottom: 1rem; }
+        .method-get { background: #10b981; color: white; font-weight: 700; font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 0.35rem; }
+        pre.code-block { background: #0f172a; color: #e2e8f0; padding: 1rem 1.25rem; border-radius: 0.65rem; overflow-x: auto; font-size: 0.86rem; line-height: 1.55; margin: 0.5rem 0 0; }
+        .nav-overlay { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 3rem; background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(0,0,0,0.06); }
+        .nav-brand { font-size: 1.4rem; font-family: var(--font-display); font-weight: 800; color: var(--text-primary); text-decoration: none; }
+        .nav-link { color: var(--text-secondary); text-decoration: none; font-size: 0.95rem; font-weight: 600; }
+        .nav-link:hover { color: var(--accent-color); }
+        table.docs-table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; font-size: 0.9rem; }
+        table.docs-table th, table.docs-table td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid #e2e8f0; }
+        table.docs-table th { color: var(--text-secondary); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    </style>
+</head>
+<body>
+    <nav class="nav-overlay">
+        <a href="/" class="nav-brand">📍 CountryState<span class="text-accent">API</span></a>
+        <div style="display:flex; gap:1.5rem; align-items:center;">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/pricing" class="nav-link">Pricing</a>
+            <a href="/contact.html" class="nav-link">Contact</a>
+            <a href="/" class="btn btn-primary" style="padding:0.55rem 1.1rem; font-size:0.9rem;">Get Free API Key</a>
+        </div>
+    </nav>
+
+    <div class="docs-wrap">
+        <div class="docs-hero">
+            <h1>API Documentation</h1>
+            <p>Integrate worldwide Countries, States, and Cities in under 2 minutes. Base URL: <code>https://countrystatecityapp.in/api/v1</code></p>
+        </div>
+
+        <div class="doc-card">
+            <h2>1. Authentication</h2>
+            <p>Sign up on the <a href="/" style="color:var(--accent-color); font-weight:600;">home page</a> to receive your API key instantly. Pass it in the <code>Authorization</code> header on every request:</p>
+            <pre class="code-block"><code>Authorization: Bearer YOUR_API_KEY</code></pre>
+            <p style="margin-top:0.85rem; margin-bottom:0;">Optional localization: pass <code>Accept-Language: hi</code> (or <code>es</code>, <code>fr</code>, etc.) to receive translated names where available.</p>
+        </div>
+
+        <div class="doc-card">
+            <h2>2. List All Countries</h2>
+            <div class="endpoint-pill"><span class="method-get">GET</span> <span>/api/v1/countries</span></div>
+            <p>Supports optional query parameters: <code>?search=ind</code>, <code>?page=1</code>, and <code>?limit=250</code> (max 300).</p>
+            <pre class="code-block"><code>curl -X GET "https://countrystatecityapp.in/api/v1/countries" \
+  -H "Authorization: Bearer YOUR_API_KEY"</code></pre>
+        </div>
+
+        <div class="doc-card">
+            <h2>3. Get Single Country</h2>
+            <div class="endpoint-pill"><span class="method-get">GET</span> <span>/api/v1/countries/:iso2</span></div>
+            <p>Fetch complete country details (currency, phone code, emoji, coordinates) by 2-letter ISO code (e.g. <code>IN</code>, <code>US</code>, <code>GB</code>).</p>
+            <pre class="code-block"><code>curl -X GET "https://countrystatecityapp.in/api/v1/countries/IN" \
+  -H "Authorization: Bearer YOUR_API_KEY"</code></pre>
+        </div>
+
+        <div class="doc-card">
+            <h2>4. Get States by Country</h2>
+            <div class="endpoint-pill"><span class="method-get">GET</span> <span>/api/v1/countries/:iso2/states</span></div>
+            <p>Returns all active states/provinces for a given country ISO2 code.</p>
+            <pre class="code-block"><code>fetch('https://countrystatecityapp.in/api/v1/countries/IN/states', {
+  headers: { 'Authorization': 'Bearer YOUR_API_KEY' }
+})
+  .then(res => res.json())
+  .then(json => console.log(json.data));</code></pre>
+        </div>
+
+        <div class="doc-card">
+            <h2>5. Get Cities by State</h2>
+            <div class="endpoint-pill"><span class="method-get">GET</span> <span>/api/v1/countries/:iso2/states/:stateCode/cities</span></div>
+            <p>Pass either the URL-encoded state name (e.g. <code>Tamil%20Nadu</code>) or numeric state <code>id</code> returned from the states endpoint.</p>
+            <pre class="code-block"><code>curl -X GET "https://countrystatecityapp.in/api/v1/countries/IN/states/Tamil%20Nadu/cities" \
+  -H "Authorization: Bearer YOUR_API_KEY"</code></pre>
+        </div>
+
+        <div class="doc-card">
+            <h2>6. Usage &amp; Rate Limits</h2>
+            <div class="endpoint-pill"><span class="method-get">GET</span> <span>/api/v1/usage</span></div>
+            <p>Check your remaining daily and monthly quota without consuming a request credit. Every data response also returns <code>X-RateLimit-Remaining-Day</code> and <code>X-RateLimit-Limit-Day</code> headers.</p>
+            <table class="docs-table">
+                <thead>
+                    <tr><th>Status Code</th><th>Meaning</th><th>Resolution</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>200</code></td><td>Success</td><td>Data returned cleanly in JSON.</td></tr>
+                    <tr><td><code>401</code></td><td>Unauthorized</td><td>Missing or invalid Bearer API key.</td></tr>
+                    <tr><td><code>404</code></td><td>Not Found</td><td>Check ISO2 country code or state name/id.</td></tr>
+                    <tr><td><code>429</code></td><td>Rate Limit Exceeded</td><td>Daily/monthly quota hit — <a href="/pricing" style="color:var(--accent-color); font-weight:600;">upgrade your plan</a> for higher limits.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align:center; margin-top:2.5rem;">
+            <a href="/" class="btn btn-primary" style="padding:0.9rem 2rem; font-size:1.05rem;">Get Your Free API Key</a>
+            <a href="/pricing" class="btn btn-outline" style="padding:0.9rem 2rem; font-size:1.05rem; margin-left:0.75rem;">View Pricing Plans</a>
+        </div>
+    </div>
+</body>
+</html>

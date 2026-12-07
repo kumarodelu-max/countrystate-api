@@ -478,7 +478,7 @@ function openLogsModal(userId) {
     if (defaultPeriodBtn) defaultPeriodBtn.classList.add('active');
     
     const tbody = document.getElementById('logs-tbody');
-    if (tbody) tbody.innerHTML = '<tr><td colspan="4" class="empty">Loading...</td></tr>';
+    if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="empty">Loading...</td></tr>';
     
     const lt = document.getElementById('logs-total-lifetime');
     const dl = document.getElementById('logs-daily-limit');
@@ -508,7 +508,7 @@ async function fetchUserLogs(page = currentLogsPage) {
     currentLogsPage = page;
     
     const tbody = document.getElementById('logs-tbody');
-    if (tbody) tbody.innerHTML = '<tr><td colspan="4" class="empty">Loading...</td></tr>';
+    if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="empty">Loading...</td></tr>';
     
     try {
         const res = await fetch(`/api/admin/users/${currentLogsUserId}/logs?period=${currentLogsPeriod}&page=${page}`, {
@@ -519,7 +519,7 @@ async function fetchUserLogs(page = currentLogsPage) {
         if (data.status === 'success') {
             const user = data.user;
             if (!user) {
-                if (tbody) tbody.innerHTML = '<tr><td colspan="4" class="empty">No active API key found for this user.</td></tr>';
+                if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="empty">No active API key found for this user.</td></tr>';
                 return;
             }
             
@@ -566,10 +566,10 @@ async function fetchUserLogs(page = currentLogsPage) {
             
             renderLogsPagination(data.pagination);
         } else {
-            if (tbody) tbody.innerHTML = `<tr><td colspan="4" class="empty">Error: ${data.message}</td></tr>`;
+            if (tbody) tbody.innerHTML = `<tr><td colspan="5" class="empty">Error: ${data.message}</td></tr>`;
         }
     } catch (err) {
-        if (tbody) tbody.innerHTML = `<tr><td colspan="4" class="empty">Network error.</td></tr>`;
+        if (tbody) tbody.innerHTML = `<tr><td colspan="5" class="empty">Network error.</td></tr>`;
     }
 }
 

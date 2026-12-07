@@ -4,131 +4,241 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pricing - CountryState API</title>
+    <meta name="description" content="Simple, transparent pricing for the CountryState Geographical REST API. Start free with 100 requests/day or upgrade anytime via Razorpay (UPI, Cards, Netbanking).">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/style.css?v=2.0.2">
     <style>
-        .pricing-container { max-width: 1200px; margin: 0 auto; padding: 6rem 2rem; text-align: center; }
-        .pricing-header h1 { font-size: 3.5rem; margin-bottom: 1rem; color: var(--text-primary); }
-        .pricing-header p { font-size: 1.25rem; color: var(--text-secondary); max-width: 600px; margin: 0 auto 4rem auto; line-height: 1.6; }
-
-        .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem; align-items: center; }
-        
-        .pricing-card { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 1.5rem; padding: 3rem 2rem; text-align: left; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
-        .pricing-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
-        
-        .pricing-card.popular { border: 2px solid var(--accent-color); transform: scale(1.05); z-index: 10; box-shadow: 0 20px 40px var(--gradient-glow); }
-        .pricing-card.popular:hover { transform: scale(1.05) translateY(-10px); box-shadow: 0 25px 50px var(--gradient-glow); }
-        .popular-badge { position: absolute; top: 0; left: 50%; transform: translateX(-50%); background: var(--gradient-primary); color: white; padding: 0.4rem 1.5rem; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; border-bottom-left-radius: 1rem; border-bottom-right-radius: 1rem; }
-
-        .plan-name { font-size: 1.5rem; font-family: var(--font-display); font-weight: 700; margin-bottom: 0.5rem; color: var(--text-primary); }
-        .plan-price { font-size: 3.5rem; font-family: var(--font-display); font-weight: 800; margin-bottom: 0.5rem; display: flex; align-items: flex-end; gap: 0.5rem; color: var(--text-primary); }
-        .plan-price span { font-size: 1.1rem; color: var(--text-secondary); font-weight: 500; margin-bottom: 0.8rem; }
-        .plan-desc { color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 2rem; line-height: 1.5; border-bottom: 1px solid var(--border-color); padding-bottom: 2rem; }
-
-        .features-list { list-style: none; padding: 0; margin: 0 0 2rem 0; }
-        .features-list li { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem; color: var(--text-primary); font-size: 0.95rem; font-weight: 500; }
-        .features-list li svg { flex-shrink: 0; width: 22px; height: 22px; color: var(--accent-color); }
-        
-        .btn-pricing { display: block; width: 100%; text-align: center; padding: 1rem; border-radius: 0.75rem; font-family: var(--font-sans); font-weight: 600; font-size: 1rem; transition: all 0.2s; text-decoration: none; cursor: pointer; }
-        .btn-free { background: var(--surface-color); border: 2px solid var(--text-primary); color: var(--text-primary); }
-        .btn-free:hover { background: var(--text-primary); color: white; }
-        
-        .btn-pro { background: var(--gradient-primary); color: white; border: none; box-shadow: 0 4px 15px var(--gradient-glow); }
-        .btn-pro:hover { box-shadow: 0 6px 20px var(--gradient-glow); transform: translateY(-2px); }
-
-        .btn-enterprise { background: var(--text-primary); color: white; border: none; }
-        .btn-enterprise:hover { background: #1e293b; }
-
-        /* Current Plan Indicator */
-        .current-plan-indicator { display: none; background: rgba(34, 197, 94, 0.1); color: #16a34a; font-size: 0.875rem; padding: 0.75rem; text-align: center; border-radius: 0.5rem; margin-top: 1.5rem; font-weight: 600; border: 1px solid rgba(34, 197, 94, 0.2); }
-        
-        /* Navbar overlay */
-        .nav-overlay { display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 3rem; background: rgba(255, 255, 255, 0.5); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(0,0,0,0.05); }
-        .nav-brand { font-size: 1.5rem; font-family: var(--font-display); font-weight: 800; color: var(--text-primary); text-decoration: none; }
-        .nav-link { color: var(--text-secondary); text-decoration: none; font-size: 1rem; font-weight: 600; transition: color 0.2s; }
+        .pricing-container { max-width: 1200px; margin: 0 auto; padding: 4.5rem 2rem 6rem; text-align: center; }
+        .pricing-header h1 { font-size: 3rem; margin-bottom: 1rem; color: var(--text-primary); }
+        .pricing-header p { font-size: 1.15rem; color: var(--text-secondary); max-width: 640px; margin: 0 auto 2.5rem auto; line-height: 1.6; }
+        .billing-switch { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-bottom: 3rem; }
+        .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; align-items: stretch; }
+        .pricing-card { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 1.25rem; padding: 2rem 1.5rem; text-align: left; transition: all 0.25s ease; position: relative; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .pricing-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0,0,0,0.09); }
+        .pricing-card.popular { border: 2px solid var(--accent-color); box-shadow: 0 18px 36px var(--gradient-glow); }
+        .popular-badge { position: absolute; top: 0; left: 50%; transform: translateX(-50%); background: var(--gradient-primary); color: white; padding: 0.3rem 1.2rem; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; border-bottom-left-radius: 0.75rem; border-bottom-right-radius: 0.75rem; }
+        .plan-name { font-size: 1.35rem; font-family: var(--font-display); font-weight: 700; margin-bottom: 0.5rem; color: var(--text-primary); }
+        .plan-price { font-size: 2.5rem; font-family: var(--font-display); font-weight: 800; margin-bottom: 1rem; display: flex; align-items: baseline; gap: 0.35rem; color: var(--text-primary); }
+        .plan-price span { font-size: 0.95rem; color: var(--text-secondary); font-weight: 500; }
+        .features-list { list-style: none; padding: 0; margin: 1rem 0 1.75rem 0; }
+        .features-list li { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.8rem; color: var(--text-primary); font-size: 0.9rem; font-weight: 500; }
+        .nav-overlay { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 3rem; background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(0,0,0,0.06); }
+        .nav-brand { font-size: 1.4rem; font-family: var(--font-display); font-weight: 800; color: var(--text-primary); text-decoration: none; }
+        .nav-link { color: var(--text-secondary); text-decoration: none; font-size: 0.95rem; font-weight: 600; transition: color 0.2s; }
         .nav-link:hover { color: var(--accent-color); }
+        .current-plan-pill { display: inline-block; background: #dcfce7; color: #166534; font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 1rem; position: absolute; top: 12px; right: 12px; }
     </style>
 </head>
 <body>
 
     <nav class="nav-overlay">
-        <a href="/" class="nav-brand text-gradient">CountryState API</a>
-        <div style="display:flex; gap:2rem; align-items:center;">
-            <a href="/" class="nav-link">Dashboard</a>
+        <a href="/" class="nav-brand">📍 CountryState<span class="text-accent">API</span></a>
+        <div style="display:flex; gap:1.75rem; align-items:center;">
+            <a href="/" class="nav-link">Home</a>
             <a href="/docs" class="nav-link">Documentation</a>
+            <a href="/contact.html" class="nav-link">Contact</a>
         </div>
     </nav>
 
     <div class="pricing-container">
         <div class="pricing-header">
             <h1>Simple, predictable pricing</h1>
-            <p>Whether you're building a side project or a global enterprise application, we have a plan that fits your needs.</p>
+            <p>Start free and scale effortlessly. Instant activation via Razorpay (UPI, Cards, Netbanking, and International Cards).</p>
         </div>
 
-        <div class="pricing-grid">
-            
-            <!-- Free Plan -->
-            <div class="pricing-card" id="card-free">
-                <h3 class="plan-name">Community</h3>
-                <div class="plan-price">$0<span>/month</span></div>
-                <p class="plan-desc">Perfect for testing, prototyping, and very small applications.</p>
-                <ul class="features-list">
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg> 100 requests per day</li>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg> 3,000 requests per month</li>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg> Countries, States, & Cities</li>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg> Standard Latency</li>
-                </ul>
-                <button class="btn-pricing btn-free" onclick="window.location.href='/'">Get Started</button>
-                <div class="current-plan-indicator" id="indicator-free">✓ Your Current Plan</div>
-            </div>
+        <div class="billing-switch">
+            <span id="p-monthly-lbl" style="font-weight:700; color:var(--text-primary);">Monthly</span>
+            <input type="checkbox" id="pricing-interval-toggle" onchange="togglePageInterval(this)" style="width:20px; height:20px; accent-color:var(--accent-color); cursor:pointer;">
+            <span id="p-yearly-lbl" style="font-weight:500; color:var(--text-secondary);">
+                Yearly <span style="background:#d1fae5; color:#065f46; font-size:0.75rem; font-weight:700; padding:2px 8px; border-radius:12px;">Save up to 17%</span>
+            </span>
+        </div>
 
-            <!-- Pro Plan -->
-            <div class="pricing-card popular" id="card-pro">
-                <div class="popular-badge">Most Popular</div>
-                <h3 class="plan-name">Pro Developer</h3>
-                <div class="plan-price">$9<span>/month</span></div>
-                <p class="plan-desc">For production applications that need higher rate limits and guaranteed uptime.</p>
-                <ul class="features-list">
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg> 10,000 requests per day</li>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg> Unlimited monthly requests</li>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg> Global Edge Caching (Ultra-fast)</li>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg> Priority Email Support</li>
-                </ul>
-                <button class="btn-pricing btn-pro" onclick="alert('Stripe Checkout coming soon!')">Upgrade to Pro</button>
-                <div class="current-plan-indicator" id="indicator-professional">✓ Your Current Plan</div>
-            </div>
-
-            <!-- Enterprise Plan -->
-            <div class="pricing-card" id="card-enterprise">
-                <h3 class="plan-name">Enterprise</h3>
-                <div class="plan-price">$49<span>/month</span></div>
-                <p class="plan-desc">For large-scale platforms requiring dedicated infrastructure and SLAs.</p>
-                <ul class="features-list">
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg> Unlimited daily requests</li>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg> 99.99% Uptime SLA</li>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg> Multiple API Keys</li>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg> Dedicated Account Manager</li>
-                </ul>
-                <button class="btn-pricing btn-enterprise" onclick="alert('Contact Sales to upgrade.')">Contact Sales</button>
-                <div class="current-plan-indicator" id="indicator-business">✓ Your Current Plan</div>
-            </div>
-
+        <div class="pricing-grid" id="public-pricing-grid">
+            <div style="grid-column: 1/-1; padding: 3rem; color: var(--text-secondary);">Loading plans...</div>
         </div>
     </div>
 
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     <script>
-        window.onload = function() {
-            try {
-                const user = JSON.parse(localStorage.getItem('cs_user'));
-                if (user && user.plan) {
-                    const indicator = document.getElementById('indicator-' + user.plan.toLowerCase());
-                    if (indicator) {
-                        indicator.style.display = 'block';
+        const USD_TO_INR_MAP = {
+            9: 750, 19: 1600, 49: 4100, 90: 7500, 99: 8300,
+            190: 16000, 199: 16600, 490: 41000, 499: 41500, 999: 83000, 1990: 166000
+        };
+
+        let pagePlans = [];
+        let pageInterval = 'monthly';
+        let pageCurrency = 'USD';
+
+        function detectCurrencyFast() {
+            const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+            if (tz === 'Asia/Kolkata' || tz === 'Asia/Calcutta') {
+                pageCurrency = 'INR';
+            }
+            fetch('https://ipapi.co/json/')
+                .then(r => r.json())
+                .then(d => {
+                    if (d && d.country_code) {
+                        pageCurrency = d.country_code === 'IN' ? 'INR' : 'USD';
+                        renderPublicPricing();
                     }
+                })
+                .catch(() => {});
+        }
+
+        function togglePageInterval(el) {
+            pageInterval = el.checked ? 'yearly' : 'monthly';
+            document.getElementById('p-monthly-lbl').style.fontWeight = el.checked ? '500' : '700';
+            document.getElementById('p-yearly-lbl').style.fontWeight = el.checked ? '700' : '500';
+            renderPublicPricing();
+        }
+
+        function renderPublicPricing() {
+            const grid = document.getElementById('public-pricing-grid');
+            if (!pagePlans.length) return;
+
+            let userPlan = null;
+            try {
+                const u = JSON.parse(localStorage.getItem('cs_user'));
+                if (u && u.plan) userPlan = u.plan.toLowerCase();
+            } catch (_) {}
+
+            const midIdx = Math.floor(pagePlans.length / 2);
+            const sym = pageCurrency === 'INR' ? '₹' : '$';
+
+            grid.innerHTML = pagePlans.map((p, i) => {
+                const isFree = parseFloat(p.price_monthly) === 0;
+                const isPopular = i === midIdx && pagePlans.length > 2;
+                const isCurrent = userPlan === p.code;
+
+                let pm = parseFloat(p.price_monthly);
+                let py = parseFloat(p.price_yearly);
+                if (pageCurrency === 'INR' && !isFree) {
+                    pm = USD_TO_INR_MAP[pm] || Math.round(pm * 84);
+                    py = USD_TO_INR_MAP[py] || Math.round(py * 84);
                 }
-            } catch (e) {}
+
+                const showMonthly = (pageInterval === 'yearly' && !isFree && py > 0) ? Math.round(py / 12) : pm;
+                const intervalText = (pageInterval === 'yearly' && !isFree && py > 0) ? '/mo, billed yearly' : '/month';
+                const priceHtml = isFree ? 'Free' : `${sym}${showMonthly.toLocaleString()}<span>${intervalText}</span>`;
+
+                return `
+                    <div class="pricing-card${isPopular ? ' popular' : ''}">
+                        ${isPopular ? '<div class="popular-badge">Most Popular</div>' : ''}
+                        ${isCurrent ? '<div class="current-plan-pill">✓ Current Plan</div>' : ''}
+                        <div>
+                            <h3 class="plan-name">${p.name}</h3>
+                            <div class="plan-price">${priceHtml}</div>
+                            <ul class="features-list">
+                                <li>✅ ${parseInt(p.daily_limit).toLocaleString()} requests / day</li>
+                                <li>✅ ${parseInt(p.monthly_limit).toLocaleString()} requests / month</li>
+                                <li>✅ Countries, States & Cities</li>
+                                <li>✅ Multilingual JSON + Redis Caching</li>
+                            </ul>
+                        </div>
+                        <div>
+                            ${isCurrent
+                                ? '<button class="btn btn-outline w-100" onclick="window.location.href=\'/\'">Go to Dashboard</button>'
+                                : isFree
+                                    ? '<button class="btn btn-outline w-100" onclick="window.location.href=\'/\'">Get Free API Key</button>'
+                                    : `<button class="btn btn-primary w-100" onclick="handleUpgradeClick('${p.code}', this)">Upgrade to ${p.name}</button>`
+                            }
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function handleUpgradeClick(planCode, btn) {
+            let user = null;
+            let apiKey = null;
+            try {
+                user = JSON.parse(localStorage.getItem('cs_user'));
+                apiKey = user && ((user.api_keys && user.api_keys[0]?.key_value) || user.api_key);
+            } catch (_) {}
+
+            if (!user || !apiKey) {
+                window.location.href = `/?upgrade=${encodeURIComponent(planCode)}&interval=${encodeURIComponent(pageInterval)}`;
+                return;
+            }
+
+            const origText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Processing...';
+
+            try {
+                const res = await fetch('/api/payments/create-subscription', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
+                    body: JSON.stringify({ planCode, interval: pageInterval, currency: pageCurrency })
+                });
+                const data = await res.json();
+                if (data.status !== 'success') {
+                    alert('Checkout failed: ' + (data.message || 'Unknown error'));
+                    return;
+                }
+
+                const options = {
+                    key: data.key_id,
+                    name: 'CountryState API',
+                    description: `Upgrade to ${planCode.toUpperCase()} (${pageInterval})`,
+                    image: 'https://cdn-icons-png.flaticon.com/512/8042/8042261.png',
+                    prefill: { name: user.full_name, email: user.email },
+                    theme: { color: '#ea580c' },
+                    handler: async function (response) {
+                        const verifyRes = await fetch('/api/payments/verify-subscription', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
+                            body: JSON.stringify({
+                                razorpay_payment_id: response.razorpay_payment_id,
+                                razorpay_subscription_id: response.razorpay_subscription_id,
+                                razorpay_order_id: response.razorpay_order_id,
+                                razorpay_signature: response.razorpay_signature,
+                                planCode,
+                                interval: pageInterval,
+                                currency: data.currency || pageCurrency
+                            })
+                        });
+                        const verifyData = await verifyRes.json();
+                        if (verifyData.status === 'success') {
+                            alert('Payment successful! Your plan has been upgraded.');
+                            window.location.href = '/';
+                        } else {
+                            alert('Verification failed: ' + verifyData.message);
+                        }
+                    }
+                };
+                if (data.subscription_id) options.subscription_id = data.subscription_id;
+                if (data.order_id) {
+                    options.order_id = data.order_id;
+                    options.amount = data.amount;
+                    options.currency = data.currency;
+                }
+                const rzp = new Razorpay(options);
+                rzp.on('payment.failed', (r) => alert('Payment failed: ' + r.error.description));
+                rzp.open();
+            } catch (e) {
+                alert('Network error starting checkout. Please try again.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = origText;
+            }
+        }
+
+        window.onload = async function () {
+            detectCurrencyFast();
+            try {
+                const res = await fetch('/api/auth/plans');
+                const data = await res.json();
+                if (data.status === 'success') {
+                    pagePlans = data.data;
+                    renderPublicPricing();
+                }
+            } catch (e) {
+                document.getElementById('public-pricing-grid').innerHTML = '<div style="grid-column:1/-1;color:#ef4444;">Failed to load plans.</div>';
+            }
         };
     </script>
 </body>

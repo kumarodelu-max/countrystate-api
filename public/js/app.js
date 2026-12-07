@@ -75,11 +75,23 @@ function showError(modalPrefix, msg) {
     el.style.display = 'block';
 }
 
+function getUserApiKey(user) {
+    if (!user) return null;
+    return (user.api_keys && user.api_keys.length > 0) ? user.api_keys[0].key_value : (user.api_key || null);
+}
+
 // Auth State Management
 async function checkAuth() {
-    // Check for verification token in URL
+    // Check for verification token or upgrade intent in URL
     const urlParams = new URLSearchParams(window.location.search);
     const verifyToken = urlParams.get('verify');
+    const upgradePlan = urlParams.get('upgrade');
+    const upgradeInterval = urlParams.get('interval') || 'monthly';
+
+    if (upgradePlan && upgradePlan !== 'free') {
+        localStorage.setItem('pending_upgrade', JSON.stringify({ planCode: upgradePlan, interval: upgradeInterval }));
+        window.history.replaceState({}, document.title, window.location.pathname);
+    }
     
     if (verifyToken) {
         try {
@@ -106,11 +118,11 @@ async function checkAuth() {
         }
     }
     const user = JSON.parse(localStorage.getItem('cs_user'));
+    const apiKey = getUserApiKey(user);
 
-    if (user && (user.api_key || (user.api_keys && user.api_keys.length > 0))) {
+    if (user && apiKey) {
         showView('dashboard');
         // Always fetch fresh plan/limit data from server
-        const apiKey = user.api_keys && user.api_keys.length > 0 ? user.api_keys[0].key_value : user.api_key;
         fetch('/api/auth/me', { headers: { 'Authorization': 'Bearer ' + apiKey } })
             .then(r => r.ok ? r.json() : null)
             .then(fresh => {
@@ -121,11 +133,43 @@ async function checkAuth() {
                 } else {
                     populateDashboard(user);
                 }
+                resumePendingUpgrade();
             })
-            .catch(() => populateDashboard(user));
+            .catch(() => {
+                populateDashboard(user);
+                resumePendingUpgrade();
+            });
     } else {
         showView('landing');
+        if (upgradePlan && upgradePlan !== 'free') {
+            openAuthForUpgrade(upgradePlan, upgradeInterval);
+        }
     }
+}
+
+function resumePendingUpgrade() {
+    const raw = localStorage.getItem('pending_upgrade');
+    if (!raw) return;
+    try {
+        const pending = JSON.parse(raw);
+        localStorage.removeItem('pending_upgrade');
+        if (pending && pending.planCode && pending.planCode !== 'free') {
+            switchDashTab('pricing');
+            setTimeout(() => checkoutPlan(pending.planCode, pending.interval || 'monthly'), 300);
+        }
+    } catch (_) {
+        localStorage.removeItem('pending_upgrade');
+    }
+}
+
+function openAuthForUpgrade(planCode, interval) {
+    localStorage.setItem('pending_upgrade', JSON.stringify({ planCode, interval }));
+    const note = document.getElementById('regUpgradeNote');
+    if (note) {
+        note.textContent = `Create your free account (or sign in) to complete upgrading to the ${planCode.toUpperCase()} plan.`;
+        note.style.display = 'block';
+    }
+    openModal('registerModal');
 }
 
 // Populate Dashboard with User Data
@@ -243,98 +287,131 @@ function logout() {
 
 let currentBillingInterval = 'monthly';
 
-function toggleBilling() {
-    const isYearly = document.getElementById('billing-interval-toggle').checked;
+const CLIENT_USD_TO_INR = {
+    9: 750, 19: 1600, 49: 4100, 90: 7500, 99: 8300,
+    190: 16000, 199: 16600, 490: 41000, 499: 41500, 999: 83000, 1990: 166000
+};
+
+function toggleBilling(sourceToggle) {
+    const dashToggle = document.getElementById('billing-interval-toggle');
+    const landingToggle = document.getElementById('landing-billing-toggle');
+    const isYearly = sourceToggle ? sourceToggle.checked : Boolean(dashToggle && dashToggle.checked);
     currentBillingInterval = isYearly ? 'yearly' : 'monthly';
-    
+
+    if (dashToggle) dashToggle.checked = isYearly;
+    if (landingToggle) landingToggle.checked = isYearly;
+
     const slider = document.getElementById('billing-slider');
     const mLabel = document.getElementById('billing-monthly-label');
     const yLabel = document.getElementById('billing-yearly-label');
-    
-    if (isYearly) {
-        slider.style.transform = 'translateX(24px)';
-        slider.parentNode.style.backgroundColor = 'var(--accent-color)';
-        mLabel.style.fontWeight = '500';
-        mLabel.style.color = '#94a3b8';
-        yLabel.style.fontWeight = '700';
-        yLabel.style.color = '#1e293b';
-    } else {
-        slider.style.transform = 'translateX(0)';
-        slider.parentNode.style.backgroundColor = '#e2e8f0';
-        mLabel.style.fontWeight = '700';
-        mLabel.style.color = '#1e293b';
-        yLabel.style.fontWeight = '500';
-        yLabel.style.color = '#94a3b8';
+    if (slider && mLabel && yLabel) {
+        if (isYearly) {
+            slider.style.transform = 'translateX(24px)';
+            slider.parentNode.style.backgroundColor = 'var(--accent-color)';
+            mLabel.style.fontWeight = '500';
+            mLabel.style.color = '#94a3b8';
+            yLabel.style.fontWeight = '700';
+            yLabel.style.color = '#1e293b';
+        } else {
+            slider.style.transform = 'translateX(0)';
+            slider.parentNode.style.backgroundColor = '#e2e8f0';
+            mLabel.style.fontWeight = '700';
+            mLabel.style.color = '#1e293b';
+            yLabel.style.fontWeight = '500';
+            yLabel.style.color = '#94a3b8';
+        }
     }
-    
+
     if (window.apiPlans) {
-        renderPricingGrid(window.apiPlans, window.currentUserPlanCode);
+        renderAllPricingGrids();
     }
 }
 
+function renderAllPricingGrids() {
+    if (!window.apiPlans) return;
+    const dashGrid = document.getElementById('pricing-grid');
+    if (dashGrid) renderPlanCards(dashGrid, window.apiPlans, window.currentUserPlanCode || 'free', false);
+    const landingGrid = document.getElementById('landing-pricing-grid');
+    if (landingGrid) renderPlanCards(landingGrid, window.apiPlans, null, true);
+}
+
 async function loadDynamicPlans(currentUserPlan) {
-    const grid = document.getElementById('pricing-grid');
-    if (!grid) return;
-    
-    window.currentUserPlanCode = currentUserPlan;
+    const dashGrid = document.getElementById('pricing-grid');
+    const landingGrid = document.getElementById('landing-pricing-grid');
+    if (!dashGrid && !landingGrid) return;
+
+    if (currentUserPlan) window.currentUserPlanCode = currentUserPlan;
 
     try {
         const res  = await fetch('/api/auth/plans');
         const data = await res.json();
         if (data.status !== 'success' || !data.data.length) {
-            grid.innerHTML = '<div style="text-align:center;padding:3rem;color:#94a3b8;">No plans available.</div>';
+            if (dashGrid) dashGrid.innerHTML = '<div style="text-align:center;padding:3rem;color:#94a3b8;">No plans available.</div>';
+            if (landingGrid) landingGrid.innerHTML = '<div style="text-align:center;padding:3rem;color:#94a3b8;">No plans available.</div>';
             return;
         }
 
         window.apiPlans = data.data;
-        renderPricingGrid(window.apiPlans, currentUserPlan);
+        renderAllPricingGrids();
     } catch (err) {
         console.error('Failed to load plans:', err);
-        if (grid) grid.innerHTML = '<div style="text-align:center;padding:3rem;color:#ef4444;">Could not load plans. Please refresh.</div>';
+        if (dashGrid) dashGrid.innerHTML = '<div style="text-align:center;padding:3rem;color:#ef4444;">Could not load plans. Please refresh.</div>';
+        if (landingGrid) landingGrid.innerHTML = '<div style="text-align:center;padding:3rem;color:#ef4444;">Could not load plans. Please refresh.</div>';
     }
 }
 
-function renderPricingGrid(plans, currentUserPlan) {
-    const grid = document.getElementById('pricing-grid');
+function renderPlanCards(grid, plans, currentUserPlan, isPublicLanding) {
     if (!grid) return;
 
     const midIdx = Math.floor(plans.length / 2);
-    grid.style.gridTemplateColumns = `repeat(${Math.min(plans.length, 3)}, 1fr)`;
+    grid.style.gridTemplateColumns = `repeat(auto-fit, minmax(230px, 1fr))`;
 
     grid.innerHTML = plans.map((p, i) => {
         const isFree    = parseFloat(p.price_monthly) === 0;
         const isPopular = i === midIdx && plans.length > 2;
-        const isCurrent = p.code === currentUserPlan;
-        
-        let currencySymbol = userCurrency === 'INR' ? '₹' : '$';
-        
+        const isCurrent = !isPublicLanding && p.code === currentUserPlan;
+
+        const currencySymbol = userCurrency === 'INR' ? '₹' : '$';
         let priceMonthlyNum = parseFloat(p.price_monthly);
         let priceYearlyNum = parseFloat(p.price_yearly);
-        
+
         if (userCurrency === 'INR' && !isFree) {
-            // Rough conversion mapping for demo
-            const mapUSDToINR = { 9: 750, 19: 1600, 49: 4100, 99: 8300, 999: 83000, 199: 16600, 499: 41500 };
-            priceMonthlyNum = mapUSDToINR[priceMonthlyNum] || (priceMonthlyNum * 83.5);
-            priceYearlyNum = mapUSDToINR[priceYearlyNum] || (priceYearlyNum * 83.5);
+            priceMonthlyNum = CLIENT_USD_TO_INR[priceMonthlyNum] || Math.round(priceMonthlyNum * 84);
+            priceYearlyNum = CLIENT_USD_TO_INR[priceYearlyNum] || Math.round(priceYearlyNum * 84);
         }
-        
+
         let displayPrice = priceMonthlyNum;
         let displayInterval = 'mo';
         if (currentBillingInterval === 'yearly' && !isFree && priceYearlyNum > 0) {
-            displayPrice = Math.round(priceYearlyNum / 12); // Show monthly equivalent
+            displayPrice = Math.round(priceYearlyNum / 12);
             displayInterval = 'mo, billed yearly';
         }
 
         const priceHtml = isFree
             ? 'Free'
-            : `${currencySymbol}${parseFloat(displayPrice).toFixed(0)}<span class="interval">/${displayInterval}</span>`;
-            
-        const yearlySaving = priceYearlyNum > 0
+            : `${currencySymbol}${parseFloat(displayPrice).toLocaleString()}<span class="interval">/${displayInterval}</span>`;
+
+        const yearlySaving = priceYearlyNum > 0 && priceMonthlyNum > 0
             ? Math.round((1 - (priceYearlyNum / (priceMonthlyNum * 12))) * 100)
             : 0;
-            
+
         const translatedPlanName = (i18nDict[currentLang] && i18nDict[currentLang][`plan_${p.code}`]) || p.name;
-        const translatedBtn = (i18nDict[currentLang] && i18nDict[currentLang]['btn_upgrade']) || 'Upgrade';
+        const translatedBtn = isFree
+            ? 'Get Free Key'
+            : ((i18nDict[currentLang] && i18nDict[currentLang]['btn_upgrade']) || 'Upgrade');
+
+        let actionBtnHtml = '';
+        if (isCurrent) {
+            actionBtnHtml = '<div style="text-align:center;font-size:0.8rem;color:#10b981;font-weight:700;">✓ Active Plan</div>';
+        } else if (isPublicLanding) {
+            actionBtnHtml = isFree
+                ? `<button class="btn btn-outline w-100" style="font-size:0.9rem;" onclick="openModal('registerModal')">Get Free API Key</button>`
+                : `<button class="btn btn-primary w-100" style="font-size:0.9rem;" onclick="startPublicPlanUpgrade('${p.code}', '${currentBillingInterval}', this)">${translatedBtn}</button>`;
+        } else {
+            actionBtnHtml = isFree
+                ? `<div style="text-align:center;font-size:0.8rem;color:#64748b;font-weight:600;">Included Free Tier</div>`
+                : `<button class="btn btn-primary w-100" style="font-size:0.85rem;" onclick="checkoutPlan('${p.code}', '${currentBillingInterval}', this)">${translatedBtn}</button>`;
+        }
 
         return `
             <div class="pricing-card${isPopular ? ' popular' : ''}" style="padding:1.5rem;position:relative;${isCurrent ? 'border-color:var(--accent-color);' : ''}">
@@ -343,56 +420,68 @@ function renderPricingGrid(plans, currentUserPlan) {
                 <h3 style="font-size:1.15rem;margin:0 0 0.5rem;">${translatedPlanName}</h3>
                 <div class="price" style="font-size:2rem;font-weight:800;margin-bottom:1rem;">${priceHtml}</div>
                 <div style="display:flex;flex-direction:column;gap:0.4rem;">
-                    <p class="text-sm" style="margin:0;">\uD83D\uDCC5 Monthly: <strong>${parseInt(p.monthly_limit).toLocaleString()}</strong></p>
-                    <p class="text-sm" style="margin:0;">\u26A1 Daily: <strong>${parseInt(p.daily_limit).toLocaleString()}</strong></p>
-                    ${priceYearlyNum > 0 && yearlySaving > 0 ? `<p class="text-sm" style="margin:0;color:#10b981;">\uD83D\uDCB0 ${currencySymbol}${parseFloat(priceYearlyNum).toFixed(0)}/yr (save ${yearlySaving}%)</p>` : ''}
+                    <p class="text-sm" style="margin:0;">📅 Monthly: <strong>${parseInt(p.monthly_limit).toLocaleString()}</strong></p>
+                    <p class="text-sm" style="margin:0;">⚡ Daily: <strong>${parseInt(p.daily_limit).toLocaleString()}</strong></p>
+                    ${priceYearlyNum > 0 && yearlySaving > 0 ? `<p class="text-sm" style="margin:0;color:#10b981;">💰 ${currencySymbol}${parseFloat(priceYearlyNum).toLocaleString()}/yr (save ${yearlySaving}%)</p>` : ''}
                 </div>
                 <div style="margin-top:1.25rem;">
-                    ${isCurrent
-                        ? '<div style="text-align:center;font-size:0.8rem;color:#10b981;font-weight:700;">\u2713 Active Plan</div>'
-                        : `<button class="btn btn-${isFree ? 'outline' : 'primary'} w-100" style="font-size:0.85rem;" onclick="${isFree ? '' : `checkoutPlan('${p.code}', '${currentBillingInterval}')`}">${translatedBtn}</button>`
-                    }
+                    ${actionBtnHtml}
                 </div>
             </div>`;
     }).join('');
 }
 
-async function checkoutPlan(planCode, interval) {
+function startPublicPlanUpgrade(planCode, interval, btnEl) {
+    const userStr = localStorage.getItem('cs_user');
+    const user = userStr ? JSON.parse(userStr) : null;
+    if (getUserApiKey(user)) {
+        checkoutPlan(planCode, interval, btnEl);
+    } else {
+        openAuthForUpgrade(planCode, interval);
+    }
+}
+
+async function checkoutPlan(planCode, interval, btnEl = null) {
     const userStr = localStorage.getItem('cs_user');
     if (!userStr) {
-        alert('Please login first.');
+        openAuthForUpgrade(planCode, interval);
         return;
     }
     const user = JSON.parse(userStr);
-    const apiKey = user.api_keys && user.api_keys.length > 0 ? user.api_keys[0].key_value : user.api_key;
+    const apiKey = getUserApiKey(user);
+    if (!apiKey) {
+        openAuthForUpgrade(planCode, interval);
+        return;
+    }
+
+    const btn = btnEl || (typeof event !== 'undefined' && event && event.target ? event.target : null);
+    const originalText = btn ? btn.innerHTML : '';
 
     try {
-        const btn = event.target;
-        const originalText = btn.innerHTML;
-        btn.innerHTML = '<span class="spinner"></span> Processing...';
-        btn.disabled = true;
+        if (btn) {
+            btn.innerHTML = '<span class="spinner"></span> Processing...';
+            btn.disabled = true;
+        }
 
-        // 1. Call our backend to create a Razorpay Subscription
+        // 1. Call backend to create a Razorpay Subscription or Order
         const res = await fetch('/api/payments/create-subscription', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'Authorization': 'Bearer ' + apiKey
             },
-            body: JSON.stringify({ planCode, interval })
+            body: JSON.stringify({ planCode, interval, currency: userCurrency })
         });
         const data = await res.json();
 
         if (data.status === 'success') {
             // 2. Open the Razorpay Payment Modal
             const options = {
-                key: data.key_id, 
-                subscription_id: data.subscription_id,
+                key: data.key_id,
                 name: 'CountryState API',
-                description: `Upgrade to ${planCode.toUpperCase()} Plan`,
+                description: `Upgrade to ${planCode.toUpperCase()} (${interval})`,
                 image: 'https://cdn-icons-png.flaticon.com/512/8042/8042261.png',
                 handler: async function (response) {
-                    // 3. Razorpay returns success, send signature to our backend to verify
                     try {
                         const verifyRes = await fetch('/api/payments/verify-subscription', {
                             method: 'POST',
@@ -403,9 +492,11 @@ async function checkoutPlan(planCode, interval) {
                             body: JSON.stringify({
                                 razorpay_payment_id: response.razorpay_payment_id,
                                 razorpay_subscription_id: response.razorpay_subscription_id,
+                                razorpay_order_id: response.razorpay_order_id,
                                 razorpay_signature: response.razorpay_signature,
                                 planCode: planCode,
-                                interval: interval
+                                interval: interval,
+                                currency: data.currency || userCurrency
                             })
                         });
                         const verifyData = await verifyRes.json();
@@ -415,8 +506,8 @@ async function checkoutPlan(planCode, interval) {
                             banner.textContent = 'Payment successful! Your plan has been upgraded.';
                             document.body.appendChild(banner);
                             setTimeout(() => banner.remove(), 4000);
-                            
-                            checkAuth(); // Refresh dashboard
+
+                            checkAuth();
                         } else {
                             alert('Verification failed: ' + verifyData.message);
                         }
@@ -429,26 +520,34 @@ async function checkoutPlan(planCode, interval) {
                     email: user.email
                 },
                 theme: {
-                    color: '#6366f1'
+                    color: '#ea580c'
                 }
             };
 
+            if (data.subscription_id) {
+                options.subscription_id = data.subscription_id;
+            } else if (data.order_id) {
+                options.order_id = data.order_id;
+                options.amount = data.amount;
+                options.currency = data.currency;
+            }
+
             const rzp = new Razorpay(options);
-            rzp.on('payment.failed', function (response){
+            rzp.on('payment.failed', function (response) {
                 alert('Payment failed. Reason: ' + response.error.description);
             });
             rzp.open();
-            
-            btn.innerHTML = originalText;
-            btn.disabled = false;
         } else {
-            btn.innerHTML = originalText;
-            btn.disabled = false;
             alert('Checkout failed: ' + (data.message || 'Unknown error'));
         }
     } catch (err) {
         console.error('Checkout error:', err);
         alert('An error occurred during checkout. Please try again.');
+    } finally {
+        if (btn) {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
     }
 }
 
@@ -687,18 +786,19 @@ window.onload = checkAuth;
 // Settings Handlers
 async function saveSettings(isActive = true) {
     const user = JSON.parse(localStorage.getItem('cs_user'));
-    if (!user || !user.api_key) return;
+    const apiKey = getUserApiKey(user);
+    if (!user || !apiKey) return;
 
     const fullName = document.getElementById('settings-input-name').value;
     const alertUsage = document.getElementById('settings-alert-usage').checked;
-    const alertUpdates = document.getElementById('settings-alert-updates').checked;
+    const alertUpdates = true;
 
     try {
-        const res = await fetch('/api/v1/auth/settings', {
+        const res = await fetch('/api/auth/settings', {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${user.api_key}`
+                'Authorization': `Bearer ${apiKey}`
             },
             body: JSON.stringify({
                 full_name: fullName,
@@ -787,14 +887,15 @@ async function handleForgotPassword(e) {
 
 async function toggleEmailSubscription(checkbox) {
     const user = JSON.parse(localStorage.getItem('cs_user'));
-    if (!user || !user.api_key) return;
+    const apiKey = getUserApiKey(user);
+    if (!user || !apiKey) return;
 
     try {
         const res = await fetch('/api/auth/toggle-subscription', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${user.api_key}`
+                'Authorization': `Bearer ${apiKey}`
             },
             body: JSON.stringify({ is_unsubscribed: !checkbox.checked })
         });
@@ -978,21 +1079,20 @@ function applyTranslations() {
 
 async function detectIPAndLocalize() {
     try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        if (tz === 'Asia/Kolkata' || tz === 'Asia/Calcutta') {
+            userCurrency = 'INR';
+            renderAllPricingGrids();
+        }
         const res = await fetch('https://ipapi.co/json/');
         const data = await res.json();
-        
-        if (data && data.country_code === 'IN') {
-            userCurrency = 'INR';
-            updatePricingDisplay('INR');
-        } else {
-            userCurrency = 'USD';
-            updatePricingDisplay('USD');
-        }
-    } catch(e) {
-        console.error('IP Geolocation failed:', e);
-        // Fallback to USD
-        updatePricingDisplay('USD');
+
+        userCurrency = (data && data.country_code === 'IN') ? 'INR' : 'USD';
+    } catch (e) {
+        // Keep timezone-detected currency or fallback to USD
     }
+    updatePricingDisplay(userCurrency);
+    renderAllPricingGrids();
 }
 
 function updatePricingDisplay(currency) {
@@ -1027,6 +1127,7 @@ function updatePricingDisplay(currency) {
 document.addEventListener('DOMContentLoaded', () => {
     applyTranslations();
     detectIPAndLocalize();
+    loadDynamicPlans();
     
     // Hook into billing toggle if it exists
     const toggle = document.getElementById('billing-toggle');

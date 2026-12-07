@@ -47,17 +47,24 @@
           "name": "Starter Plan",
           "price": "9.00",
           "priceCurrency": "USD",
-          "description": "Up to 500 requests per day."
+          "description": "Up to 1,000 requests per day."
         },
         {
           "@type": "Offer",
-          "name": "Pro Plan",
+          "name": "Supporter Plan",
+          "price": "19.00",
+          "priceCurrency": "USD",
+          "description": "Up to 2,000 requests per day."
+        },
+        {
+          "@type": "Offer",
+          "name": "Professional Plan",
           "price": "49.00",
           "priceCurrency": "USD",
-          "description": "Up to 10,000 requests per day."
+          "description": "Up to 5,000 requests per day."
         }
       ],
-      "documentation": "https://countrystatecityapp.in/"
+      "documentation": "https://countrystatecityapp.in/docs"
     }
     </script>
 
@@ -79,6 +86,8 @@
                     <option value="en">English</option>
                     <option value="hi">हिंदी (Hindi)</option>
                 </select>
+                <a href="/docs" style="color: var(--text-color); margin-right: 1.5rem; text-decoration: none; font-weight: 500;">Docs</a>
+                <a href="/pricing" style="color: var(--text-color); margin-right: 1.5rem; text-decoration: none; font-weight: 500;">Pricing</a>
                 <a href="/contact.html" style="color: var(--text-color); margin-right: 1.5rem; text-decoration: none; font-weight: 500;" data-i18n="nav_contact">Contact Us</a>
                 <button class="btn btn-outline" onclick="openModal('loginModal')" data-i18n="nav_signin">Sign In</button>
                 <button class="btn btn-primary" onclick="openModal('registerModal')" data-i18n="nav_get_key">Get Free API Key</button>
@@ -96,7 +105,7 @@
                 <p data-i18n="hero_subtitle">Lightning-fast REST API for Countries, States, and Cities. Complete worldwide coverage in JSON format. Multilingual support built-in.</p>
                 <div class="hero-actions">
                     <button class="btn btn-primary btn-large" onclick="openModal('registerModal')" data-i18n="btn_start_free">Start Building for Free</button>
-                    <a href="#features" class="btn btn-outline btn-large" data-i18n="btn_view_features">View Features</a>
+                    <a href="/docs" class="btn btn-outline btn-large">Read API Docs</a>
                 </div>
             </div>
             <div class="hero-visual">
@@ -148,31 +157,17 @@
 
         <!-- Pricing Section -->
         <section id="pricing" class="pricing">
-            <h2>Simple, transparent pricing</h2>
-            <div class="pricing-grid">
-                <div class="pricing-card">
-                    <h3>Hobby</h3>
-                    <div class="price">Free</div>
-                    <ul class="features-list">
-                        <li>✅ 100 requests / day</li>
-                        <li>✅ Up to 3,000 / month</li>
-                        <li>✅ All endpoints</li>
-                        <li>❌ No SLA</li>
-                    </ul>
-                    <button class="btn btn-primary w-100" onclick="openModal('registerModal')">Get API Key</button>
-                </div>
-                <div class="pricing-card popular">
-                    <div class="popular-badge">Most Popular</div>
-                    <h3>Pro</h3>
-                    <div class="price">₹499<span class="interval">/mo</span></div>
-                    <ul class="features-list">
-                        <li>✅ 10,000 requests / day</li>
-                        <li>✅ Unlimited monthly</li>
-                        <li>✅ Email Support</li>
-                        <li>✅ 99.9% Uptime SLA</li>
-                    </ul>
-                    <button class="btn btn-primary w-100" onclick="alert('Stripe integration coming soon!')">Upgrade to Pro</button>
-                </div>
+            <h2 data-i18n="pricing_title">Simple, transparent pricing</h2>
+            <p class="text-muted" style="text-align:center; margin:-1.5rem auto 2rem;" data-i18n="pricing_subtitle">Choose the plan that fits your needs. No hidden fees.</p>
+            <div style="display: flex; justify-content: center; align-items: center; gap: 1rem; margin-bottom: 2.5rem;">
+                <span style="font-weight: 600; color: var(--text-primary);">Monthly</span>
+                <label style="position: relative; display: inline-flex; align-items: center; cursor: pointer;">
+                    <input type="checkbox" id="landing-billing-toggle" onchange="toggleBilling(this)" style="width: 18px; height: 18px; accent-color: var(--accent-color); cursor: pointer;">
+                </label>
+                <span style="font-weight: 600; color: var(--text-primary);">Yearly <span style="color: #10b981; font-size: 0.75rem; font-weight: 700; background: #d1fae5; padding: 2px 8px; border-radius: 12px; margin-left: 4px;">Save up to 17%</span></span>
+            </div>
+            <div id="landing-pricing-grid" class="pricing-grid" style="gap: 1.25rem; max-width: 1100px; margin: 0 auto;">
+                <div style="grid-column: 1/-1; text-align:center; padding:2rem; color:#64748b;">Loading live plans...</div>
             </div>
         </section>
     </main>
@@ -654,6 +649,9 @@
                 <div class="cf-turnstile" data-sitekey="1x00000000000000000000AA" data-theme="light" style="margin-bottom: 1rem;"></div>
                 <div class="form-error" id="loginError"></div>
                 <button type="submit" class="btn btn-primary w-100" id="loginBtn">Sign In</button>
+                <p style="text-align:center; margin-top: 1rem; font-size: 0.85rem; color: var(--text-secondary);">
+                    Don't have an account? <a href="#" onclick="closeModal('loginModal'); openModal('registerModal'); event.preventDefault();" style="color: var(--accent-color); font-weight: 600;">Create Free Account</a>
+                </p>
             </form>
         </div>
     </div>
@@ -697,6 +695,7 @@
             <button class="close-modal" onclick="closeModal('registerModal')">&times;</button>
             <h2>Create Account</h2>
             <p class="text-sm text-muted mb-2">Get your free API key instantly.</p>
+            <div id="regUpgradeNote" style="display:none; background:#fff7ed; border:1px solid #fed7aa; color:#9a3412; padding:0.75rem; border-radius:0.5rem; font-size:0.85rem; margin-bottom:1rem;"></div>
             <form id="registerForm" onsubmit="handleRegister(event)">
                 <div class="form-group">
                     <label>Full Name</label>
@@ -719,12 +718,15 @@
                 <div class="cf-turnstile" data-sitekey="1x00000000000000000000AA" data-theme="light" style="margin-bottom: 1rem;"></div>
                 <div class="form-error" id="regError"></div>
                 <button type="submit" class="btn btn-primary w-100" id="regBtn">Create Free Account</button>
+                <p style="text-align:center; margin-top: 1rem; font-size: 0.85rem; color: var(--text-secondary);">
+                    Already have an account? <a href="#" onclick="closeModal('registerModal'); openModal('loginModal'); event.preventDefault();" style="color: var(--accent-color); font-weight: 600;">Sign In</a>
+                </p>
             </form>
         </div>
     </div>
 
     <!-- Razorpay Checkout SDK -->
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-    <script src="/js/app.js?v=3.0.2"></script>
+    <script src="/js/app.js?v=3.1.0"></script>
 </body>
 </html>
